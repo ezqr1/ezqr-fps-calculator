@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ezqr's FPS Calculator</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #101010;
+    color: white;
+    font-family: Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+.container {
+    width: 95%;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 45px 0 70px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 44px;
+    margin: 0 0 10px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #999;
+    font-size: 18px;
+    margin-bottom: 35px;
+}
+
+.card {
+    background: #191919;
+    border: 1px solid #292929;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+}
+
+.card h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    color: #bbb;
+    margin-bottom: 7px;
+    font-size: 14px;
+}
+
+select,
+input {
+    width: 100%;
+    padding: 13px;
+    background: #252525;
+    color: white;
+    border: 1px solid #3a3a3a;
+    border-radius: 7px;
+    font-size: 16px;
+    outline: none;
+}
+
+select:focus,
+input:focus {
+    border-color: #777;
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 7px;
+    background: white;
+    color: black;
+    font-size: 19px;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+.results {
+    display: none;
+}
+
+.fps-main {
+    text-align: center;
+    padding: 20px;
+}
+
+.fps-number {
+    font-size: 72px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.fps-label {
+    color: #999;
+    font-size: 17px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.stat {
+    background: #222;
+    padding: 18px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 25px;
+    font-weight: bold;
+}
+
+.stat-label {
+    color: #999;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+.bar-container {
+    margin-top: 25px;
+}
+
+.bar-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 7px;
+    color: #bbb;
+}
+
+.bar {
+    height: 12px;
+    background: #292929;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    width: 0%;
+    background: white;
+    transition: width 0.5s;
+}
+
+.warning {
+    display: none;
+    background: #2b2112;
+    border: 1px solid #5a421d;
+    color: #e5c27b;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+.info {
+    color: #888;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-top: 20px;
+}
+
+@media (max-width: 650px) {
+    .grid,
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    h1 {
+        font-size: 34px;
+    }
+
+    .fps-number {
+        font-size: 58px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Ezqr's FPS Calculator</h1>
+
+    <div class="subtitle">
+        Estimate your FPS before you play.
+    </div>
+
+    <div class="card">
+
+        <h2>PC & Game</h2>
+
+        <div class="grid">
+
+            <div class="field">
+                <label>Game</label>
+
+                <select id="game">
+                    <option value="valorant">VALORANT</option>
+                    <option value="cs2">Counter-Strike 2</option>
+                    <option value="fortnite">Fortnite</option>
+                    <option value="minecraft">Minecraft Java</option>
+                    <option value="roblox">Roblox</option>
+                    <option value="apex">Apex Legends</option>
+                    <option value="warzone">Call of Duty: Warzone</option>
+                    <option value="overwatch2">Overwatch 2</option>
+                    <option value="rocketleague">Rocket League</option>
+                    <option value="rainbowsix">Rainbow Six Siege</option>
+                    <option value="gta5">GTA V</option>
+                    <option value="raft">Raft</option>
+                    <option value="subnautica">Subnautica</option>
+                    <option value="subnautica2">Subnautica 2</option>
+                    <option value="league">League of Legends</option>
+                    <option value="repo">R.E.P.O.</option>
+                    <option value="trackmania">Trackmania</option>
+                    <option value="minecraftdungeons">Minecraft Dungeons</option>
+                    <option value="deadbydaylight">Dead by Daylight</option>
+                    <option value="phasmophobia">Phasmophobia</option>
+                    <option value="rust">Rust</option>
+                    <option value="terraria">Terraria</option>
+                    <option value="eldenring">Elden Ring</option>
+                    <option value="hogwarts">Hogwarts Legacy</option>
+                    <option value="cyberpunk">Cyberpunk 2077</option>
+                    <option value="reddead2">Red Dead Redemption 2</option>
+                    <option value="gtavicecity">GTA Vice City</option>
+                    <option value="gtasanandreas">GTA San Andreas</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>GPU</label>
+
+                <select id="gpu">
+
+                    <option value="gtx1050">GTX 1050</option>
+                    <option value="gtx1060">GTX 1060</option>
+                    <option value="gtx1650">GTX 1650</option>
+                    <option value="gtx1660">GTX 1660</option>
+                    <option value="gtx1660s">GTX 1660 Super</option>
+                    <option value="rtx2060">RTX 2060</option>
+                    <option value="rtx3060">RTX 3060</option>
+                    <option value="rtx3060ti">RTX 3060 Ti</option>
+                    <option value="rtx3070">RTX 3070</option>
+                    <option value="rtx3080">RTX 3080</option>
+                    <option value="rtx4060">RTX 4060</option>
+                    <option value="rtx4060ti">RTX 4060 Ti</option>
+                    <option value="rtx4070">RTX 4070</option>
+                    <option value="rtx4070s">RTX 4070 Super</option>
+                    <option value="rtx4080">RTX 4080</option>
+                    <option value="rtx4090">RTX 4090</option>
+                    <option value="rtx5060">RTX 5060</option>
+                    <option value="rtx5060ti">RTX 5060 Ti</option>
+                    <option value="rtx5070">RTX 5070</option>
+                    <option value="rtx5070ti">RTX 5070 Ti</option>
+                    <option value="rtx5080">RTX 5080</option>
+                    <option value="rtx5090">RTX 5090</option>
+
+                    <option value="rx570">RX 570</option>
+                    <option value="rx580">RX 580</option>
+                    <option value="rx5500xt">RX 5500 XT</option>
+                    <option value="rx5600xt">RX 5600 XT</option>
+                    <option value="rx5700xt">RX 5700 XT</option>
+                    <option value="rx6600">RX 6600</option>
+                    <option value="rx6650xt">RX 6650 XT</option>
+                    <option value="rx6700xt">RX 6700 XT</option>
+                    <option value="rx6800">RX 6800</option>
+                    <option value="rx7600">RX 7600</option>
+                    <option value="rx7700xt">RX 7700 XT</option>
+                    <option value="rx7800xt">RX 7800 XT</option>
+                    <option value="rx7900xt">RX 7900 XT</option>
+                    <option value="rx7900xtx">RX 7900 XTX</option>
+
+                </select>
+            </div>
+
+            <div class="field">
+                <label>CPU</label>
+
+                <select id="cpu">
+
+                    <option value="r52600">Ryzen 5 2600</option>
+                    <option value="r53600">Ryzen 5 3600</option>
+                    <option value="r54600g">Ryzen 5 4600G</option>
+                    <option value="r55600">Ryzen 5 5600</option>
+                    <option value="r55600x">Ryzen 5 5600X</option>
+                    <option value="r75700x3d">Ryzen 7 5700X3D</option>
+                    <option value="r75800x3d">Ryzen 7 5800X3D</option>
+                    <option value="r57600x">Ryzen 5 7600X</option>
+                    <option value="r77700x3d">Ryzen 7 7800X3D</option>
+                    <option value="r79700x3d">Ryzen 7 9800X3D</option>
+                    <option value="r97950x3d">Ryzen 9 7950X3D</option>
+
+                    <option value="i59400f">i5-9400F</option>
+                    <option value="i510400f">i5-10400F</option>
+                    <option value="i511400f">i5-11400F</option>
+                    <option value="i512400f">i5-12400F</option>
+                    <option value="i512600k">i5-12600K</option>
+                    <option value="i513600k">i5-13600K</option>
+                    <option value="i713700k">i7-13700K</option>
+                    <option value="i713900k">i7-13900K</option>
+                    <option value="i514600k">i5-14600K</option>
+                    <option value="i714700k">i7-14700K</option>
+                    <option value="i914900k">i9-14900K</option>
+
+                </select>
+            </div>
+
+            <div class="field">
+                <label>RAM</label>
+
+                <select id="ram">
+                    <option value="8">8 GB</option>
+                    <option value="16" selected>16 GB</option>
+                    <option value="32">32 GB</option>
+                    <option value="64">64 GB</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Resolution</label>
+
+                <select id="resolution">
+                    <option value="1280x720">1280 × 720</option>
+                    <option value="1600x900">1600 × 900</option>
+                    <option value="1920x1080" selected>1920 × 1080</option>
+                    <option value="2560x1440">2560 × 1440</option>
+                    <option value="3840x2160">3840 × 2160</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Graphics Quality</label>
+
+                <select id="quality">
+
+                    <!-- Lower values now mean LOWER FPS -->
+                    <option value="1.00">Very Low</option>
+                    <option value="0.90">Low</option>
+                    <option value="0.78" selected>Medium</option>
+                    <option value="0.66">High</option>
+                    <option value="0.55">Ultra</option>
+
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Ray Tracing</label>
+
+                <select id="raytracing">
+                    <option value="1">Off</option>
+                    <option value="0.72">Low</option>
+                    <option value="0.55">Medium</option>
+                    <option value="0.40">High</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Upscaling</label>
+
+                <select id="upscaling">
+                    <option value="1">Native</option>
+                    <option value="1.15">Quality</option>
+                    <option value="1.30">Balanced</option>
+                    <option value="1.48">Performance</option>
+                    <option value="1.65">Ultra Performance</option>
+                </select>
+            </div>
+
+        </div>
+
+        <button onclick="calculateFPS()">
+            CALCULATE FPS
+        </button>
+
+    </div>
+
+    <div class="card results" id="results">
+
+        <div class="fps-main">
+
+            <div class="fps-label">
+                ESTIMATED AVERAGE FPS
+            </div>
+
+            <div class="fps-number" id="averageFPS">
+                0
+            </div>
+
+            <div class="fps-label" id="gameResult">
+                Game
+            </div>
+
+        </div>
+
+        <div class="stats">
+
+            <div class="stat">
+                <div class="stat-value" id="onePercent">
+                    0
+                </div>
+
+                <div class="stat-label">
+                    1% LOW
+                </div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-value" id="zeroOnePercent">
+                    0
+                </div>
+
+                <div class="stat-label">
+                    0.1% LOW
+                </div>
+            </div>
+
+            <div class="stat">
+                <div class="stat-value" id="frametime">
+                    0 ms
+                </div>
+
+                <div class="stat-label">
+                    FRAME TIME
+                </div>
+            </div>
+
+        </div>
+
+        <div class="bar-container">
+
+            <div class="bar-label">
+                <span>GPU Load Estimate</span>
+                <span id="gpuLoad">0%</span>
+            </div>
+
+            <div class="bar">
+                <div class="bar-fill" id="gpuBar"></div>
+            </div>
+
+        </div>
+
+        <div class="bar-container">
+
+            <div class="bar-label">
+                <span>CPU Load Estimate</span>
+                <span id="cpuLoad">0%</span>
+            </div>
+
+            <div class="bar">
+                <div class="bar-fill" id="cpuBar"></div>
+            </div>
+
+        </div>
+
+        <div class="warning" id="warning"></div>
+
+        <div class="info">
+            FPS estimates are approximate. Actual performance depends on
+            game version, drivers, maps, background programs, thermals,
+            RAM speed, CPU/GPU clocks, settings and other factors.
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* =========================================================
+   HARDWARE DATABASE
+   ========================================================= */
+
+const gpuScores = {
+
+    gtx1050: 20,
+    gtx1060: 34,
+    gtx1650: 30,
+    gtx1660: 43,
+    gtx1660s: 49,
+    rtx2060: 56,
+    rtx3060: 69,
+    rtx3060ti: 82,
+    rtx3070: 92,
+    rtx3080: 112,
+    rtx4060: 70,
+    rtx4060ti: 82,
+    rtx4070: 104,
+    rtx4070s: 117,
+    rtx4080: 145,
+    rtx4090: 180,
+    rtx5060: 89,
+    rtx5060ti: 101,
+    rtx5070: 125,
+    rtx5070ti: 145,
+    rtx5080: 175,
+    rtx5090: 220,
+
+    rx570: 25,
+    rx580: 29,
+    rx5500xt: 37,
+    rx5600xt: 48,
+    rx5700xt: 63,
+    rx6600: 65,
+    rx6650xt: 73,
+    rx6700xt: 89,
+    rx6800: 105,
+    rx7600: 72,
+    rx7700xt: 98,
+    rx7800xt: 119,
+    rx7900xt: 145,
+    rx7900xtx: 165
+};
+
+const cpuScores = {
+
+    r52600: 55,
+    r53600: 67,
+    r54600g: 55,
+    r55600: 75,
+    r55600x: 80,
+    r75700x3d: 105,
+    r75800x3d: 112,
+    r57600x: 100,
+    r77700x3d: 125,
+    r79700x3d: 135,
+    r97950x3d: 142,
+
+    i59400f: 54,
+    i510400f: 65,
+    i511400f: 72,
+    i512400f: 83,
+    i513600k: 108,
+    i514600k: 115,
+    i512600k: 103,
+    i713700k: 120,
+    i714700k: 128,
+    i713900k: 130,
+    i914900k: 135
+};
+
+/* =========================================================
+   GAME BASELINES
+   Approximate 1080p medium-performance baselines.
+   ========================================================= */
+
+const games = {
+
+    valorant: {
+        name: "VALORANT",
+        base: 220,
+        cpuWeight: 0.70,
+        gpuWeight: 0.30
+    },
+
+    cs2: {
+        name: "Counter-Strike 2",
+        base: 180,
+        cpuWeight: 0.68,
+        gpuWeight: 0.32
+    },
+
+    fortnite: {
+        name: "Fortnite",
+        base: 125,
+        cpuWeight: 0.45,
+        gpuWeight: 0.55
+    },
+
+    minecraft: {
+        name: "Minecraft Java",
+        base: 160,
+        cpuWeight: 0.70,
+        gpuWeight: 0.30
+    },
+
+    roblox: {
+        name: "Roblox",
+        base: 150,
+        cpuWeight: 0.65,
+        gpuWeight: 0.35
+    },
+
+    apex: {
+        name: "Apex Legends",
+        base: 115,
+        cpuWeight: 0.40,
+        gpuWeight: 0.60
+    },
+
+    warzone: {
+        name: "Call of Duty: Warzone",
+        base: 95,
+        cpuWeight: 0.42,
+        gpuWeight: 0.58
+    },
+
+    overwatch2: {
+        name: "Overwatch 2",
+        base: 155,
+        cpuWeight: 0.48,
+        gpuWeight: 0.52
+    },
+
+    rocketleague: {
+        name: "Rocket League",
+        base: 220,
+        cpuWeight: 0.60,
+        gpuWeight: 0.40
+    },
+
+    rainbowsix: {
+        name: "Rainbow Six Siege",
+        base: 170,
+        cpuWeight: 0.55,
+        gpuWeight: 0.45
+    },
+
+    gta5: {
+        name: "GTA V",
+        base: 100,
+        cpuWeight: 0.45,
+        gpuWeight: 0.55
+    },
+
+    raft: {
+        name: "Raft",
+        base: 95,
+        cpuWeight: 0.55,
+        gpuWeight: 0.45
+    },
+
+    subnautica: {
+        name: "Subnautica",
+        base: 85,
+        cpuWeight: 0.40,
+        gpuWeight: 0.60
+    },
+
+    subnautica2: {
+        name: "Subnautica 2",
+        base: 55,
+        cpuWeight: 0.35,
+        gpuWeight: 0.65
+    },
+
+    league: {
+        name: "League of Legends",
+        base: 240,
+        cpuWeight: 0.70,
+        gpuWeight: 0.30
+    },
+
+    repo: {
+        name: "R.E.P.O.",
+        base: 110,
+        cpuWeight: 0.45,
+        gpuWeight: 0.55
+    },
+
+    trackmania: {
+        name: "Trackmania",
+        base: 170,
+        cpuWeight: 0.50,
+        gpuWeight: 0.50
+    },
+
+    minecraftdungeons: {
+        name: "Minecraft Dungeons",
+        base: 120,
+        cpuWeight: 0.40,
+        gpuWeight: 0.60
+    },
+
+    deadbydaylight: {
+        name: "Dead by Daylight",
+        base: 100,
+        cpuWeight: 0.45,
+        gpuWeight: 0.55
+    },
+
+    phasmophobia: {
+        name: "Phasmophobia",
+        base: 100,
+        cpuWeight: 0.45,
+        gpuWeight: 0.55
+    },
+
+    rust: {
+        name: "Rust",
+        base: 85,
+        cpuWeight: 0.60,
+        gpuWeight: 0.40
+    },
+
+    terraria: {
+        name: "Terraria",
+        base: 300,
+        cpuWeight: 0.75,
+        gpuWeight: 0.25
+    },
+
+    eldenring: {
+        name: "Elden Ring",
+        base: 60,
+        cpuWeight: 0.45,
+        gpuWeight: 0.55
+    },
+
+    hogwarts: {
+        name: "Hogwarts Legacy",
+        base: 65,
+        cpuWeight: 0.35,
+        gpuWeight: 0.65
+    },
+
+    cyberpunk: {
+        name: "Cyberpunk 2077",
+        base: 70,
+        cpuWeight: 0.30,
+        gpuWeight: 0.70
+    },
+
+    reddead2: {
+        name: "Red Dead Redemption 2",
+        base: 65,
+        cpuWeight: 0.35,
+        gpuWeight: 0.65
+    },
+
+    gtavicecity: {
+        name: "GTA Vice City",
+        base: 300,
+        cpuWeight: 0.70,
+        gpuWeight: 0.30
+    },
+
+    gtasanandreas: {
+        name: "GTA San Andreas",
+        base: 300,
+        cpuWeight: 0.70,
+        gpuWeight: 0.30
+    }
+};
+
+/* =========================================================
+   RESOLUTION MULTIPLIERS
+   ========================================================= */
+
+const resolutionMultipliers = {
+
+    "1280x720": 1.38,
+    "1600x900": 1.17,
+    "1920x1080": 1,
+    "2560x1440": 0.70,
+    "3840x2160": 0.38
+
+};
+
+/* =========================================================
+   CALCULATOR
+   ========================================================= */
+
+function calculateFPS() {
+
+    const gameKey =
+        document.getElementById("game").value;
+
+    const gpuKey =
+        document.getElementById("gpu").value;
+
+    const cpuKey =
+        document.getElementById("cpu").value;
+
+    const ram =
+        Number(document.getElementById("ram").value);
+
+    const resolution =
+        document.getElementById("resolution").value;
+
+    const quality =
+        Number(document.getElementById("quality").value);
+
+    const raytracing =
+        Number(document.getElementById("raytracing").value);
+
+    const upscaling =
+        Number(document.getElementById("upscaling").value);
+
+    const game =
+        games[gameKey];
+
+    const gpu =
+        gpuScores[gpuKey];
+
+    const cpu =
+        cpuScores[cpuKey];
+
+    /*
+       Normalize hardware around 100.
+    */
+
+    let gpuPerformance =
+        gpu / 70;
+
+    let cpuPerformance =
+        cpu / 80;
+
+    /*
+       Combine CPU and GPU according to
+       the game's characteristics.
+    */
+
+    let hardwareFactor =
+        Math.pow(
+            gpuPerformance,
+            game.gpuWeight
+        ) *
+        Math.pow(
+            cpuPerformance,
+            game.cpuWeight
+        );
+
+    /*
+       Resolution.
+    */
+
+    let resolutionFactor =
+        resolutionMultipliers[resolution];
+
+    /*
+       RAM penalty.
+    */
+
+    let ramFactor = 1;
+
+    if (ram === 8) {
+        ramFactor = 0.86;
+    }
+
+    if (ram === 32) {
+        ramFactor = 1.02;
+    }
+
+    if (ram === 64) {
+        ramFactor = 1.02;
+    }
+
+    /*
+       Special CPU-heavy games benefit
+       significantly from stronger CPUs.
+    */
+
+    if (
+        gameKey === "cs2" ||
+        gameKey === "valorant" ||
+        gameKey === "minecraft" ||
+        gameKey === "roblox" ||
+        gameKey === "rocketleague" ||
+        gameKey === "league" ||
+        gameKey === "terraria"
+    ) {
+
+        hardwareFactor *=
+            Math.pow(
+                cpuPerformance,
+                0.15
+            );
+
+    }
+
+    /*
+       Final FPS.
+    */
+
+    let fps =
+        game.base *
+        hardwareFactor *
+        resolutionFactor *
+        quality *
+        raytracing *
+        upscaling *
+        ramFactor;
+
+    /*
+       Prevent absurdly low values.
+    */
+
+    fps =
+        Math.max(
+            8,
+            fps
+        );
+
+    /*
+       Small realism adjustment.
+    */
+
+    fps *=
+        0.92 +
+        Math.random() * 0.16;
+
+    fps =
+        Math.round(fps);
+
+    /*
+       Estimate lows.
+    */
+
+    let onePercent =
+        Math.round(
+            fps *
+            (0.62 + Math.min(cpuPerformance, 1.5) * 0.04)
+        );
+
+    let zeroOnePercent =
+        Math.round(
+            fps *
+            (0.46 + Math.min(cpuPerformance, 1.5) * 0.04)
+        );
+
+    onePercent =
+        Math.max(
+            5,
+            Math.min(
+                onePercent,
+                fps
+            )
+        );
+
+    zeroOnePercent =
+        Math.max(
+            3,
+            Math.min(
+                zeroOnePercent,
+                onePercent
+            )
+        );
+
+    /*
+       Frame time.
+    */
+
+    let frameTime =
+        1000 / fps;
+
+    /*
+       Estimated bottleneck.
+    */
+
+    let gpuLoad =
+        Math.round(
+            Math.min(
+                99,
+                50 +
+                gpuPerformance * 32 +
+                (game.gpuWeight * 15)
+            )
+        );
+
+    let cpuLoad =
+        Math.round(
+            Math.min(
+                99,
+                42 +
+                cpuPerformance * 30 +
+                (game.cpuWeight * 18)
+            )
+        );
+
+    /*
+       Balance CPU/GPU according to game.
+    */
+
+    if (game.cpuWeight > game.gpuWeight) {
+
+        cpuLoad += 5;
+        gpuLoad -= 5;
+
+    }
+
+    gpuLoad =
+        Math.max(
+            5,
+            Math.min(99, gpuLoad)
+        );
+
+    cpuLoad =
+        Math.max(
+            5,
+            Math.min(99, cpuLoad)
+        );
+
+    /*
+       Display results.
+    */
+
+    document.getElementById(
+        "results"
+    ).style.display = "block";
+
+    document.getElementById(
+        "averageFPS"
+    ).textContent = fps;
+
+    document.getElementById(
+        "onePercent"
+    ).textContent =
+        onePercent;
+
+    document.getElementById(
+        "zeroOnePercent"
+    ).textContent =
+        zeroOnePercent;
+
+    document.getElementById(
+        "frametime"
+    ).textContent =
+        frameTime.toFixed(2) + " ms";
+
+    document.getElementById(
+        "gameResult"
+    ).textContent =
+        game.name +
+        " • " +
+        resolution +
+        " • " +
+        getQualityName(quality);
+
+    document.getElementById(
+        "gpuLoad"
+    ).textContent =
+        gpuLoad + "%";
+
+    document.getElementById(
+        "cpuLoad"
+    ).textContent =
+        cpuLoad + "%";
+
+    document.getElementById(
+        "gpuBar"
+    ).style.width =
+        gpuLoad + "%";
+
+    document.getElementById(
+        "cpuBar"
+    ).style.width =
+        cpuLoad + "%";
+
+    /*
+       Warning system.
+    */
+
+    const warning =
+        document.getElementById("warning");
+
+    warning.style.display = "none";
+
+    if (fps < 30) {
+
+        warning.style.display = "block";
+
+        warning.textContent =
+            "⚠️ This setup is expected to struggle at these settings. Try lowering the resolution or graphics quality.";
+
+    }
+
+    else if (fps < 60) {
+
+        warning.style.display = "block";
+
+        warning.textContent =
+            "⚠️ You may experience FPS below 60 during demanding scenes.";
+
+    }
+
+    else if (ram === 8) {
+
+        warning.style.display = "block";
+
+        warning.textContent =
+            "⚠️ 8 GB RAM can cause stuttering in some modern games. 16 GB or more is recommended.";
+
+    }
+
+    else if (
+        resolution === "3840x2160" &&
+        quality === 0.55
+    ) {
+
+        warning.style.display = "block";
+
+        warning.textContent =
+            "⚠️ 4K Ultra is extremely demanding. Consider using upscaling for higher FPS.";
+
+    }
+
+    /*
+       Scroll to results.
+    */
+
+    document.getElementById(
+        "results"
+    ).scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+}
+
+/* =========================================================
+   QUALITY NAME
+   ========================================================= */
+
+function getQualityName(value) {
+
+    if (value === 1.00) {
+        return "Very Low";
+    }
+
+    if (value === 0.90) {
+        return "Low";
+    }
+
+    if (value === 0.78) {
+        return "Medium";
+    }
+
+    if (value === 0.66) {
+        return "High";
+    }
+
+    return "Ultra";
+}
+
+</script>
+
+</body>
+</html>
